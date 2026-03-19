@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Arial', sans-serif;
+    background: #fff;
+    color: #222;
+    padding: 20px;
+    max-width: 800px;
+    margin: auto;
+    font-size: 15px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 18px;
+    border-bottom: 3px double #555;
+    padding-bottom: 10px;
+  }
+  header h1 { font-size: 22px; margin-bottom: 4px; }
+
+  .section-title {
+    font-size: 14px; font-weight: bold;
+    background: #f0f0f0;
+    border-right: 4px solid #333;
+    padding: 4px 8px;
+    margin: 16px 0 10px 0;
+  }
+
+  /* Section A */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .eq {
+    border: 1px solid #ccc; border-radius: 6px; padding: 7px 10px;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    background: #fafafa; direction: ltr; gap: 4px; position: relative;
+  }
+  .eq input {
+    border: none; border-bottom: 2px solid #333;
+    width: 38px; text-align: center; font-size: 16px;
+    background: transparent; outline: none; direction: ltr;
+    transition: background 0.2s;
+  }
+  .eq input.correct { background: #c8f0c8; border-radius: 4px; color: #1a6b40; }
+  .eq input.wrong   { background: #ffd4d4; border-radius: 4px; color: #c00; }
+  .eq .hint { font-size: 11px; color: #c00; position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%); display: none; white-space: nowrap; }
+  .eq input.wrong ~ .hint { display: block; }
+
+  /* Section B */
+  .mc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mc-item { border: 1px solid #ccc; border-radius: 6px; padding: 7px 10px; background: #fafafa; }
+  .mc-q { font-size: 15px; font-weight: bold; margin-bottom: 5px; direction: ltr; text-align: left; }
+  .mc-opts { display: flex; gap: 12px; font-size: 14px; direction: ltr; }
+  .mc-opts label { display: flex; align-items: center; gap: 3px; cursor: pointer; }
+  .mc-item.correct-mc { background: #c8f0c8; border-color: #4a4; }
+  .mc-item.wrong-mc   { background: #ffd4d4; border-color: #c44; }
+  .mc-hint { font-size: 11px; color: #c00; display: none; margin-top: 4px; direction: ltr; }
+  .mc-item.wrong-mc .mc-hint { display: block; }
+
+  /* Section C */
+  .numline-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .numline { display: flex; align-items: center; direction: ltr; min-width: 560px; margin: 10px 0; }
+  .nl-cell {
+    min-width: 52px; height: 38px; border: 1px solid #aaa;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; background: #fff;
+  }
+  .nl-cell.highlight { background: #d9f0d9; font-weight: bold; border-color: #5a5; }
+  .nl-cell.blank-nl  { background: #fff8e1; border: 2px dashed #aaa; }
+  .nl-cell input {
+    width: 40px; text-align: center; border: none; background: transparent;
+    font-size: 14px; outline: none; direction: ltr; transition: background 0.2s;
+  }
+  .nl-cell input.correct { background: #c8f0c8; border-radius: 3px; color: #1a6b40; }
+  .nl-cell input.wrong   { background: #ffd4d4; border-radius: 3px; color: #c00; }
+
+  /* Section D */
+  .problems { display: flex; flex-direction: column; gap: 12px; }
+  .prob { border: 1px solid #ccc; border-radius: 6px; padding: 10px 12px; background: #fafafa; }
+  .prob p { font-size: 14px; line-height: 1.8; }
+  .prob .ans { margin-top: 6px; font-size: 13px; color: #444; direction: ltr; text-align: left; }
+  .ans-input {
+    border: none; border-bottom: 1px solid #888;
+    width: 36px; text-align: center; font-size: 14px;
+    background: transparent; outline: none; direction: ltr; transition: background 0.2s;
+  }
+  .ans-input.correct { background: #c8f0c8; border-radius: 3px; color: #1a6b40; }
+  .ans-input.wrong   { background: #ffd4d4; border-radius: 3px; color: #c00; }
+
+  /* Section E */
+  .color-intro { font-size: 13px; color: #444; margin-bottom: 8px; }
+  .legend { display: flex; gap: 14px; font-size: 12px; margin-bottom: 8px; direction: rtl; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .leg-box { width: 16px; height: 16px; border-radius: 3px; border: 1px solid #aaa; }
+  .num-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; direction: ltr; }
+  .num-box {
+    border: 1px solid #bbb; border-radius: 4px; text-align: center;
+    padding: 5px 0; font-size: 14px; cursor: pointer; user-select: none; transition: background 0.15s;
+  }
+  .num-box:hover { background: #eee; }
+  .num-box.colored-3 { background: #ffd6d6; border-color: #e88; }
+  .num-box.colored-6 { background: #d6e8ff; border-color: #88b; }
+  .num-box.colored-9 { background: #d6ffd6; border-color: #8b8; }
+
+  /* CHECK BAR */
+  .check-bar {
+    display: flex; align-items: center; gap: 12px;
+    margin: 18px 0 6px 0; flex-wrap: wrap;
+  }
+  .check-btn {
+    padding: 9px 22px; font-size: 15px; font-weight: bold;
+    border: none; border-radius: 8px; cursor: pointer; background: #444; color: #fff;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15); transition: transform 0.1s;
+  }
+  .check-btn:hover { transform: translateY(-1px); }
+  .check-btn:active { transform: translateY(1px); }
+  .reset-btn {
+    padding: 9px 16px; font-size: 14px; font-weight: bold;
+    border: 2px solid #aaa; border-radius: 8px; cursor: pointer;
+    background: #fff; color: #555; transition: background 0.15s;
+  }
+  .reset-btn:hover { background: #f0f0f0; }
+  .score-badge {
+    font-size: 15px; font-weight: bold; padding: 7px 16px;
+    border-radius: 20px; display: none;
+  }
+  .score-badge.show { display: inline-block; }
+  .score-great { background: #c8f0c8; color: #1a6b40; }
+  .score-ok    { background: #fff3b0; color: #7a6000; }
+  .score-low   { background: #ffd4d4; color: #a00; }
+  .celebration { text-align: center; font-size: 24px; margin: 8px 0; min-height: 32px; }
+
+  .stars { text-align: center; font-size: 22px; margin: 18px 0 4px; letter-spacing: 4px; }
+  .footer { text-align: center; font-size: 11px; color: #999; margin-top: 6px; }
+
+  @media print {
+    .check-bar, .celebration { display: none; }
+    .num-box:hover { background: inherit; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⭐ דף תרגול – כפולות 3, 6, 9 ⭐</h1>
+</header>
+
+<!-- A -->
+<div class="section-title">א. השלם את הכפולות</div>
+<div class="grid" id="fillGrid"></div>
+
+<!-- B -->
+<div class="section-title">ב. בחר את התשובה הנכונה</div>
+<div class="mc-grid" id="mcGrid"></div>
+
+<!-- C -->
+<div class="section-title">ג. ציר המספרים – כפולות 9</div>
+<p style="font-size:13px;color:#555;margin-bottom:6px;">השלם את המספרים החסרים בציר:</p>
+<div class="numline-wrap"><div class="numline" id="numline"></div></div>
+
+<!-- D -->
+<div class="section-title">ד. בעיות מילוליות</div>
+<div class="problems">
+  <div class="prob">
+    <p>🌸 לדנה יש 6 אגרטלים. בכל אגרטל יש 3 פרחים. כמה פרחים יש לדנה בסך הכל?</p>
+    <div class="ans">תרגיל: <input class="ans-input" data-ans="6" maxlength="2"> × <input class="ans-input" data-ans="3" maxlength="2"> = <input class="ans-input" data-ans="18" maxlength="3"></div>
+    <div class="ans" style="direction:rtl;text-align:right;">תשובה: יש לדנה <input class="ans-input" data-ans="18" maxlength="3"> פרחים.</div>
+  </div>
+  <div class="prob">
+    <p>🚗 בחניון יש 9 שורות. בכל שורה יש 6 מכוניות. כמה מכוניות יש בחניון?</p>
+    <div class="ans">תרגיל: <input class="ans-input" data-ans="9" maxlength="2"> × <input class="ans-input" data-ans="6" maxlength="2"> = <input class="ans-input" data-ans="54" maxlength="3"></div>
+    <div class="ans" style="direction:rtl;text-align:right;">תשובה: יש בחניון <input class="ans-input" data-ans="54" maxlength="3"> מכוניות.</div>
+  </div>
+  <div class="prob">
+    <p>🍪 אמא אפתה 9 צלחות עוגיות. בכל צלחת יש 9 עוגיות. כמה עוגיות יש בסך הכל?</p>
+    <div class="ans">תרגיל: <input class="ans-input" data-ans="9" maxlength="2"> × <input class="ans-input" data-ans="9" maxlength="2"> = <input class="ans-input" data-ans="81" maxlength="3"></div>
+    <div class="ans" style="direction:rtl;text-align:right;">תשובה: יש <input class="ans-input" data-ans="81" maxlength="3"> עוגיות.</div>
+  </div>
+</div>
+
+<!-- E -->
+<div class="section-title">ה. צבע את הכפולות (לחץ על המספרים!)</div>
+<div class="legend">
+  <div class="legend-item"><div class="leg-box" style="background:#ffd6d6;border-color:#e88;"></div> כפולות 3 בלבד</div>
+  <div class="legend-item"><div class="leg-box" style="background:#d6e8ff;border-color:#88b;"></div> כפולות 6 בלבד</div>
+  <div class="legend-item"><div class="leg-box" style="background:#d6ffd6;border-color:#8b8;"></div> כפולות 9 בלבד</div>
+</div>
+<p class="color-intro">לחץ על כל מספר שהוא כפולה של 3, 6 או 9 (1–100):</p>
+<div class="num-grid" id="numGrid"></div>
+
+<!-- CHECK BAR -->
+<div class="check-bar">
+  <button class="check-btn" onclick="checkAll()">✅ בדוק תשובות</button>
+  <button class="reset-btn" onclick="resetAll()">🔄 נקה הכל</button>
+  <span class="score-badge" id="scoreBadge"></span>
+</div>
+<div class="celebration" id="celebration"></div>
+
+<div class="stars">⭐ ⭐ ⭐</div>
+<div class="footer">כל הכבוד על העבודה! 🎉</div>
+
+<script>
+// ── SECTION A ──
+const fillEqs = [
+  [3,1],[3,2],[3,3],[3,4],[3,5],[3,6],
+  [6,1],[6,2],[6,4],[6,5],[6,7],[6,9],
+  [9,2],[9,3],[9,4],[9,5],[9,6],[9,8]
+];
+const fg = document.getElementById("fillGrid");
+fillEqs.forEach(([a,b]) => {
+  const ans = a*b;
+  const d = document.createElement("div"); d.className="eq";
+  d.innerHTML = `${a} × ${b} = <input type="text" maxlength="3" data-ans="${ans}"><span class="hint">→ ${ans}</span>`;
+  fg.appendChild(d);
+});
+
+// ── SECTION B ──
+const mcQ = [
+  { q:"3 × 7 = ?", opts:[18,21,24,27], ans:21 },
+  { q:"6 × 8 = ?", opts:[42,48,54,56], ans:48 },
+  { q:"9 × 4 = ?", opts:[27,32,36,40], ans:36 },
+  { q:"6 × 6 = ?", opts:[30,36,42,48], ans:36 },
+  { q:"3 × 9 = ?", opts:[21,24,27,30], ans:27 },
+  { q:"9 × 9 = ?", opts:[72,81,90,99], ans:81 },
+];
+const mg = document.getElementById("mcGrid");
+mcQ.forEach((item,i) => {
+  const d = document.createElement("div"); d.className="mc-item";
+  d.dataset.ans = item.ans;
+  const uid="mc"+i;
+  let optsHtml = item.opts.map(o =>
+    `<label><input type="radio" name="${uid}" value="${o}"> ${o}</label>`
+  ).join("");
+  d.innerHTML = `<div class="mc-q">${item.q}</div><div class="mc-opts">${optsHtml}</div><div class="mc-hint">התשובה הנכונה: ${item.ans}</div>`;
+  mg.appendChild(d);
+});
+
+// ── SECTION C ──
+const blanks9 = new Set([27,45,63,81]);
+const nl = document.getElementById("numline");
+for(let i=0; i<=90; i+=9){
+  const c = document.createElement("div");
+  if(blanks9.has(i)){
+    c.className="nl-cell blank-nl";
+    c.innerHTML=`<input type="text" maxlength="2" data-ans="${i}" style="width:40px;text-align:center;border:none;background:transparent;font-size:14px;outline:none;direction:ltr;">`;
+  } else {
+    c.className="nl-cell highlight"; c.textContent=i;
+  }
+  nl.appendChild(c);
+}
+
+// ── SECTION E ──
+const ng = document.getElementById("numGrid");
+for(let n=1; n<=100; n++){
+  const b=document.createElement("div"); b.className="num-box"; b.textContent=n;
+  const m3=n%3===0, m6=n%6===0, m9=n%9===0;
+  b.addEventListener("click",()=>{
+    if(b.classList.contains("colored-3")||b.classList.contains("colored-6")||b.classList.contains("colored-9")){
+      b.className="num-box"; return;
+    }
+    if(m9 && !m6) b.classList.add("colored-9");
+    else if(m6)   b.classList.add("colored-6");
+    else if(m3)   b.classList.add("colored-3");
+  });
+  ng.appendChild(b);
+}
+
+// ── CHECK ──
+function checkAll(){
+  let correct=0, total=0;
+
+  // A: fill inputs
+  document.querySelectorAll("#fillGrid input[data-ans]").forEach(inp => {
+    total++;
+    inp.classList.remove("correct","wrong");
+    const val=parseInt(inp.value.trim()), ans=parseInt(inp.dataset.ans);
+    if(!isNaN(val)&&val===ans){inp.classList.add("correct");correct++;}
+    else if(inp.value.trim()!==""){inp.classList.add("wrong");}
+  });
+
+  // B: multiple choice
+  document.querySelectorAll(".mc-item").forEach(item => {
+    total++;
+    item.classList.remove("correct-mc","wrong-mc");
+    const ans=parseInt(item.dataset.ans);
+    const checked=item.querySelector("input[type=radio]:checked");
+    if(checked){
+      if(parseInt(checked.value)===ans){item.classList.add("correct-mc");correct++;}
+      else item.classList.add("wrong-mc");
+    }
+  });
+
+  // C: number line
+  document.querySelectorAll("#numline input[data-ans]").forEach(inp => {
+    total++;
+    inp.classList.remove("correct","wrong");
+    const val=parseInt(inp.value.trim()), ans=parseInt(inp.dataset.ans);
+    if(!isNaN(val)&&val===ans){inp.classList.add("correct");correct++;}
+    else if(inp.value.trim()!==""){inp.classList.add("wrong");}
+  });
+
+  // D: word problem inputs
+  document.querySelectorAll(".ans-input[data-ans]").forEach(inp => {
+    total++;
+    inp.classList.remove("correct","wrong");
+    const val=parseInt(inp.value.trim()), ans=parseInt(inp.dataset.ans);
+    if(!isNaN(val)&&val===ans){inp.classList.add("correct");correct++;}
+    else if(inp.value.trim()!==""){inp.classList.add("wrong");}
+  });
+
+  const badge=document.getElementById("scoreBadge");
+  const cel=document.getElementById("celebration");
+  const pct=total>0?correct/total:0;
+  badge.textContent=`${correct} / ${total} נכון ✓`;
+  badge.className="score-badge show "+(pct===1?"score-great":pct>=0.7?"score-ok":"score-low");
+  if(pct===1)      cel.textContent="🎉 מושלם! כל הכבוד! 🏆⭐🎊";
+  else if(pct>=0.7) cel.textContent="👍 כמעט מושלם! בדוק שוב את השגויות 🔍";
+  else              cel.textContent="💪 נסה שוב – אתה יכול! 📚";
+}
+
+function resetAll(){
+  document.querySelectorAll("input[data-ans]").forEach(inp=>{
+    inp.value=""; inp.classList.remove("correct","wrong");
+  });
+  document.querySelectorAll(".mc-item").forEach(item=>{
+    item.classList.remove("correct-mc","wrong-mc");
+    item.querySelectorAll("input[type=radio]").forEach(r=>r.checked=false);
+  });
+  document.getElementById("scoreBadge").className="score-badge";
+  document.getElementById("celebration").textContent="";
+}
+</script>
+</body>
+</html>
